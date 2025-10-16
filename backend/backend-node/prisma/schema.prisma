@@ -1,10 +1,10 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
-}
-
-generator client {
-  provider = "prisma-client-js"
 }
 
 model Usuario {
@@ -18,14 +18,14 @@ model Usuario {
 }
 
 model Celular {
-  id            Int        @id @default(autoincrement())
-  marca         String
-  modelo        String
-  ram           String?
+  id             Int        @id @default(autoincrement())
+  marca          String
+  modelo         String
+  ram            String?
   almacenamiento String?
-  bateria       String?
-  otros         String?
-  preguntas     Pregunta[]
+  bateria        String?
+  otros          String?
+  preguntas      Pregunta[]
 }
 
 model Pregunta {
@@ -33,19 +33,66 @@ model Pregunta {
   titulo      String
   descripcion String
   creadoEn    DateTime    @default(now())
-  usuario     Usuario     @relation(fields: [usuarioId], references: [id])
   usuarioId   Int
-  celular     Celular     @relation(fields: [celularId], references: [id])
   celularId   Int
+  celular     Celular     @relation(fields: [celularId], references: [id])
+  usuario     Usuario     @relation(fields: [usuarioId], references: [id])
   respuestas  Respuesta[]
 }
 
 model Respuesta {
-  id         Int       @id @default(autoincrement())
+  id         Int      @id @default(autoincrement())
   respuesta  String
-  creadoEn   DateTime  @default(now())
-  pregunta   Pregunta  @relation(fields: [preguntaId], references: [id])
+  creadoEn   DateTime @default(now())
   preguntaId Int
-  usuario    Usuario   @relation(fields: [usuarioId], references: [id])
   usuarioId  Int
+  pregunta   Pregunta @relation(fields: [preguntaId], references: [id])
+  usuario    Usuario  @relation(fields: [usuarioId], references: [id])
+}
+
+model Clientes {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  email     String   @unique
+  telefono  String?
+  direccion String?
+  facturas  Facturas[]
+}
+
+model Vendedores {
+  id       Int       @id @default(autoincrement())
+  nombre   String
+  email    String    @unique
+  facturas Facturas[]
+}
+
+model Productos {
+  id          Int              @id @default(autoincrement())
+  nombre      String
+  descripcion String?
+  precio      Float
+  stock       Int
+  detalles    FacturaDetalle[]
+}
+
+model Facturas {
+  id          Int              @id @default(autoincrement())
+  fecha       DateTime         @default(now())
+  clienteId   Int
+  vendedorId  Int
+  total       Float
+  cliente     Clientes         @relation(fields: [clienteId], references: [id])
+  vendedor    Vendedores       @relation(fields: [vendedorId], references: [id])
+  detalles    FacturaDetalle[]
+}
+
+model FacturaDetalle {
+  id             Int       @id @default(autoincrement())
+  facturaId      Int
+  productoId     Int
+  cantidad       Int
+  precioUnitario Float
+  subtotal       Float
+  factura        Facturas   @relation(fields: [facturaId], references: [id])
+  producto       Productos  @relation(fields: [productoId], references: [id])
 }

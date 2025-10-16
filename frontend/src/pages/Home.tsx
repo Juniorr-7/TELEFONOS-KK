@@ -1,65 +1,63 @@
-import React, { useEffect, useState } from "react";
-
-interface Brand {
-  brand_id: string;
-  brand_name: string;
-  brand_slug: string;
-  device_count: number;
-}
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import { FaMobileAlt, FaUsers, FaFileInvoice, FaCogs } from "react-icons/fa";
 
 const Home: React.FC = () => {
-  const [brands, setBrands] = useState<Brand[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    const fetchBrands = async () => {
-      try {
-        // ✅ Llamamos directamente a nuestro backend
-        const res = await fetch("http://localhost:3000/api/brands");
-
-        if (!res.ok) throw new Error("Error al obtener datos");
-
-        // la API de tu backend ya devuelve { data: [...] }
-        const data = await res.json();
-
-        // Si la respuesta es { data: [...] }
-        // setBrands(data.data);
-
-        // Si la respuesta es directamente un array (según lo que devolviste en server.js)
-        setBrands(data.data || data);
-      } catch (err) {
-        console.error(err);
-        setError("No se pudieron cargar las marcas. Intenta nuevamente.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchBrands();
-  }, []);
-
-  if (loading) return <p className="text-center mt-6">Cargando marcas...</p>;
-  if (error) return <p className="text-center mt-6 text-red-500">{error}</p>;
+  const modules = [
+    {
+      name: "Celulares",
+      description: "Administra el catálogo completo de dispositivos.",
+      icon: <FaMobileAlt className="text-blue-500 text-4xl mb-3" />,
+      path:"/celulares",
+    },
+    {
+      name: "Usuarios",
+      description: "Gestiona los usuarios del sistema y sus roles.",
+      icon: <FaUsers className="text-green-500 text-4xl mb-3" />,
+      path: "/usuarios",
+    },
+    {
+      name: "Facturas",
+      description: "Consulta y genera facturas fácilmente.",
+      icon: <FaFileInvoice className="text-yellow-500 text-4xl mb-3" />,
+      path: "/facturas",
+    },
+    {
+      name: "Configuraciones",
+      description: "Personaliza la aplicación y ajusta parámetros.",
+      icon: <FaCogs className="text-purple-500 text-4xl mb-3" />,
+      path: "/configuracion",
+    },
+  ];
 
   return (
-    <div className="container mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-6 text-center">
-        Marcas de Teléfonos
-      </h1>
-      <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-        {brands.map((brand) => (
-          <li
-            key={brand.brand_id}
-            className="border p-4 rounded-lg shadow hover:shadow-md cursor-pointer bg-white"
+    <div className="min-h-screen bg-gray-50 py-10">
+      <div className="max-w-6xl mx-auto text-center mb-10">
+        <h1 className="text-4xl font-bold text-gray-800 mb-2">
+          Bienvenido a la pagina Cachaya 📱
+        </h1>
+        <p className="text-gray-600">
+          Selecciona un módulo para comenzar a gestionar la información.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-6">
+        {modules.map((mod) => (
+          <div
+            key={mod.name}
+            onClick={() => navigate(mod.path)}
+            className="bg-white p-6 rounded-xl shadow hover:shadow-lg transition cursor-pointer flex flex-col items-center"
           >
-            <h2 className="text-xl font-semibold">{brand.brand_name}</h2>
-            <p className="text-gray-500">
-              {brand.device_count} dispositivos disponibles
+            {mod.icon}
+            <h2 className="text-xl font-semibold mb-2">{mod.name}</h2>
+            <p className="text-gray-500 text-sm text-center">
+              {mod.description}
             </p>
-          </li>
+          </div>
         ))}
-      </ul>
+      </div>
     </div>
   );
 };

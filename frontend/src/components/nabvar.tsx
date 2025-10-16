@@ -16,17 +16,21 @@ export default function Navbar({ token, logout }: Props) {
   return (
     <nav className="bg-blue-600 text-white p-4 shadow-md">
       <div className="max-w-7xl mx-auto flex justify-between items-center">
-        <Link to="/home" className="text-xl font-bold">Mi App de Celulares</Link>
-        <div className="flex gap-4">
+
+        {/* Enlaces de navegación */}
+        <div className="flex gap-4 items-center">
           {token ? (
             <>
-              <Link to="/home" className="hover:underline">Home</Link>
-              <button onClick={handleLogout} className="hover:underline">Logout</button>
+              <button
+                onClick={handleLogout}
+                className="bg-red-500 px-3 py-1 rounded hover:bg-red-600 transition"
+              >
+                Logout
+              </button>
             </>
           ) : (
             <>
-              <Link to="/login" className="hover:underline">Login</Link>
-              <Link to="/register" className="hover:underline">Register</Link>
+      
             </>
           )}
         </div>
